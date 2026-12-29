@@ -21,6 +21,7 @@ class GTAAudioEngine {
   init() {
     if (this.ctx) return;
     const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
     this.ctx = new AudioContext();
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
@@ -35,6 +36,7 @@ class GTAAudioEngine {
   }
 
   setVolume(val) {
+    if (!Number.isFinite(val)) return;
     this.volume = Math.max(0, Math.min(1, val));
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime);
