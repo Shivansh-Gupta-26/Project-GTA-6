@@ -9,6 +9,7 @@ class CheatEngine {
     this.input = document.getElementById('cheat-input');
     this.submitBtn = document.getElementById('cheat-submit');
     this.banner = document.getElementById('cheat-alert');
+    this.bannerTimeout = null;
     this.isOpen = false;
 
     this.cheats = {
@@ -27,7 +28,9 @@ class CheatEngine {
   init() {
     // Keyboard shortcut (Tilde `~`)
     window.addEventListener('keydown', (e) => {
-      if (e.key === '`' || e.key === '~') {
+      const targetTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isTypingElsewhere = (targetTag === 'input' || targetTag === 'textarea' || targetTag === 'select') && e.target !== this.input;
+      if ((e.key === '`' || e.key === '~') && !isTypingElsewhere) {
         e.preventDefault();
         this.toggle();
       }
@@ -101,10 +104,14 @@ class CheatEngine {
 
   showBanner(msg) {
     if (!this.banner) return;
+    if (this.bannerTimeout) {
+      clearTimeout(this.bannerTimeout);
+    }
     this.banner.textContent = msg;
     this.banner.classList.add('show');
-    setTimeout(() => {
+    this.bannerTimeout = setTimeout(() => {
       this.banner.classList.remove('show');
+      this.bannerTimeout = null;
     }, 2800);
   }
 
@@ -209,7 +216,9 @@ class CheatEngine {
       window.gtaAudio.setStation('flash');
       window.gtaAudio.startRadio();
       const radioBtn = document.getElementById('play-radio-btn');
-      if (radioBtn) radioBtn.textContent = '⏸';
+      if (radioBtn) {
+        radioBtn.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+      }
       const vizBars = document.querySelectorAll('.viz-bar');
       vizBars.forEach(b => b.classList.add('active'));
     }
