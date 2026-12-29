@@ -4,7 +4,8 @@
   "description": "Grand Theft Auto VI - The Official Vice City Interactive Web Experience",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test tests/server.test.js"
   },
   "keywords": [
     "gta6",
