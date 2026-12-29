@@ -1,0 +1,286 @@
+/* ==========================================================================
+   GRAND THEFT AUTO VI - ANIMATIONS & FX
+   Neon Pulses, Police Strobes, Helicopter Searchlight, Money Rain, Glitches
+   ========================================================================== */
+
+/* Glitch Animation */
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+  }
+  20% {
+    transform: translate(-3px, 3px);
+  }
+  40% {
+    transform: translate(-3px, -3px);
+  }
+  60% {
+    transform: translate(3px, 3px);
+  }
+  80% {
+    transform: translate(3px, -3px);
+  }
+  100% {
+    transform: translate(0);
+  }
+}
+
+.glitch-hover:hover {
+  animation: glitch 0.25s infinite;
+}
+
+/* Neon Pulse */
+@keyframes neonPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.7));
+  }
+  50% {
+    filter: drop-shadow(0 0 25px rgba(255, 42, 133, 1));
+  }
+}
+
+.neon-pulse {
+  animation: neonPulse 2s infinite ease-in-out;
+}
+
+/* Fade in */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pulse badge */
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ==========================================================================
+   POLICE STROBE & WANTED LEVEL OVERLAYS
+   ========================================================================== */
+.wanted-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+  display: none;
+}
+
+.wanted-overlay.active {
+  display: block;
+}
+
+.strobe-border-red, .strobe-border-blue {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.strobe-border-red {
+  border: 12px solid rgba(255, 0, 50, 0.7);
+  box-shadow: inset 0 0 80px rgba(255, 0, 50, 0.6);
+  animation: policeRed 0.4s infinite alternate;
+}
+
+.strobe-border-blue {
+  border: 12px solid rgba(0, 140, 255, 0.7);
+  box-shadow: inset 0 0 80px rgba(0, 140, 255, 0.6);
+  animation: policeBlue 0.4s infinite alternate;
+}
+
+@keyframes policeRed {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes policeBlue {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Helicopter Searchlight */
+.heli-searchlight {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(200, 240, 255, 0.12) 45%, transparent 70%);
+  filter: blur(12px);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: transform 0.05s linear;
+  animation: heliSearchSweep 7s infinite ease-in-out;
+}
+
+@keyframes heliSearchSweep {
+  0% {
+    top: 15%;
+    left: 10%;
+  }
+  30% {
+    top: 60%;
+    left: 70%;
+  }
+  60% {
+    top: 25%;
+    left: 80%;
+  }
+  85% {
+    top: 70%;
+    left: 20%;
+  }
+  100% {
+    top: 15%;
+    left: 10%;
+  }
+}
+
+/* ==========================================================================
+   SCREEN SHAKE & FLASH EFFECTS
+   ========================================================================== */
+.shake-screen {
+  animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes screenShake {
+  10%, 90% { transform: translate3d(-3px, 0, 0); }
+  20%, 80% { transform: translate3d(5px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+.heal-flash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(46, 204, 113, 0.35);
+  box-shadow: inset 0 0 100px #2ecc71;
+  pointer-events: none;
+  z-index: 9999;
+  animation: flashFade 0.7s forwards ease-out;
+}
+
+@keyframes flashFade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ==========================================================================
+   MONEY RAIN CHEAT FX
+   ========================================================================== */
+.money-rain-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.falling-bill {
+  position: absolute;
+  top: -80px;
+  width: 75px;
+  height: 38px;
+  background: linear-gradient(135deg, #1b4d2e, #2e7d32);
+  border: 1px solid #81c784;
+  border-radius: 2px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-tech);
+  font-size: 11px;
+  color: #c8e6c9;
+  font-weight: 900;
+  letter-spacing: 1px;
+  animation: billFall linear forwards;
+}
+
+@keyframes billFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115vh) rotate(380deg);
+    opacity: 0.9;
+  }
+}
+
+/* ==========================================================================
+   FLOATING HEARTS IN VICEGRAM
+   ========================================================================== */
+.floating-heart {
+  position: absolute;
+  color: #ff2a85;
+  font-size: 26px;
+  pointer-events: none;
+  z-index: 50;
+  animation: floatHeartUp 1.2s ease-out forwards;
+}
+
+@keyframes floatHeartUp {
+  0% {
+    transform: translateY(0) scale(0.6) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-80px) scale(1.3) rotate(-15deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-160px) scale(0.8) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+/* Tank Drop Easter Egg */
+.panzer-tank-drop {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.1);
+  font-size: 140px;
+  z-index: 9999;
+  filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.9));
+  animation: tankSlam 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  pointer-events: none;
+}
+
+@keyframes tankSlam {
+  0% {
+    transform: translate(-50%, -200%) scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(-50%, -45%) scale(1.1);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, -52%) scale(0.95);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}

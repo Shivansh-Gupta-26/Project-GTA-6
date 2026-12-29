@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grand Theft Auto VI | Official Vice City Interactive Web Experience</title>
+  <meta name="description" content="Explore Grand Theft Auto VI in the state of Leonida. Featuring Lucia and Jason, interactive Vice City map, playable radio stations, vehicle showcase, and pre-orders.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌴</text></svg>">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="theme-sunset">
+
+  <!-- Dynamic Canvas Background & Scanlines -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="scanlines-overlay"></div>
+
+  <!-- 5-Star Wanted Level Tactical FX Overlay -->
+  <div id="wanted-overlay" class="wanted-overlay">
+    <div class="strobe-border-red"></div>
+    <div class="strobe-border-blue"></div>
+    <div id="heli-searchlight" class="heli-searchlight"></div>
+  </div>
+
+  <!-- Rockstar Cheat Terminal Overlay -->
+  <div id="cheat-drawer" class="cheat-terminal-drawer">
+    <div class="terminal-header">
+      <div class="terminal-title">LEONIDA_TERMINAL_V6.0 // ROCKSTAR CHEAT SYSTEM</div>
+      <span style="font-size: 0.75rem; color: #a39eb8;">PRESS ESC TO CLOSE</span>
+    </div>
+    <div class="terminal-input-wrap">
+      <span class="terminal-prompt">&gt;</span>
+      <input type="text" id="cheat-input" class="terminal-input" placeholder="ENTER CHEAT (e.g. MONEYRAIN, BIGBANG, ASPIRINE)..." autocomplete="off" spellcheck="false">
+      <button id="cheat-submit" class="terminal-submit-btn">EXECUTE</button>
+    </div>
+    <div style="font-size: 0.75rem; color: #a39eb8; margin-bottom: 6px;">QUICK CODES:</div>
+    <div class="cheat-chips-list">
+      <button class="cheat-chip" data-code="MONEYRAIN">💸 MONEYRAIN</button>
+      <button class="cheat-chip" data-code="BIGBANG">💥 BIGBANG</button>
+      <button class="cheat-chip" data-code="ASPIRINE">💊 ASPIRINE</button>
+      <button class="cheat-chip" data-code="PANZER">🪖 PANZER</button>
+      <button class="cheat-chip" data-code="TURNINGUPTHEHEAT">⭐ TURNINGUPTHEHEAT</button>
+      <button class="cheat-chip" data-code="LEAVEMEALONE">🛡️ LEAVEMEALONE</button>
+      <button class="cheat-chip" data-code="VICEVIBES">📻 VICEVIBES</button>
+    </div>
+  </div>
+
+  <!-- Cheat Feedback Banner -->
+  <div id="cheat-alert" class="cheat-alert-banner">CHEAT ACTIVATED</div>
+
+  <!-- ==========================================================================
+       TOP NAVIGATION HUD
+       ========================================================================== -->
+  <header class="top-hud">
+    <div class="hud-container">
+      <a href="#" class="rockstar-brand">
+        <div class="rstar-logo">
+          R<span class="rstar-star">★</span>
+        </div>
+        <div class="logo-text-group">
+          <div class="logo-gta">GTA<span>VI</span></div>
+          <div class="logo-sub">LEONIDA // VICE CITY</div>
+        </div>
+      </a>
+
+      <nav id="hud-nav" class="hud-nav">
+        <a href="#hero">Overview</a>
+        <a href="#trailer">Trailer</a>
+        <a href="#characters">Protagonists</a>
+        <a href="#map">Leonida Map</a>
+        <a href="#radio">Radio Tuner</a>
+        <a href="#dealership">Vehicles</a>
+        <a href="#vicegram">Vicegram</a>
+        <a href="#editions">Editions</a>
+      </nav>
+
+      <div class="hud-actions">
+        <!-- Interactive 5-Star Wanted Level -->
+        <div id="wanted-container" class="wanted-stars-container" title="Click stars to adjust Wanted Level!">
+          <span class="wanted-label">WANTED</span>
+          <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+
+        <!-- Theme toggle button -->
+        <button id="theme-toggle-btn" class="hud-icon-btn" title="Toggle Atmosphere / Lighting Preset">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+        </button>
+
+        <!-- Mute Audio Button -->
+        <button id="mute-toggle-btn" class="hud-icon-btn active" title="Toggle Audio / SFX">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+        </button>
+
+        <!-- Cheats HUD Trigger -->
+        <button id="cheat-hud-btn" class="hud-icon-btn" title="Open Rockstar Cheat Terminal (~)">
+          <span style="font-family: var(--font-tech); font-size: 14px; font-weight: bold;">~</span>
+        </button>
+
+        <button class="btn-primary preorder-open-btn" style="padding: 9px 20px; font-size: 1.1rem;">PRE-ORDER</button>
+        <button id="mobile-menu-btn" class="mobile-menu-btn">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       HERO SECTION
+       ========================================================================== -->
+  <section id="hero" class="hero-section">
+    <div class="hero-backdrop"></div>
+    <div class="hero-content">
+      <div class="hero-tagline">🌴 WELCOME TO THE STATE OF LEONIDA • VICE CITY IS WAITING 🌴</div>
+
+      <div class="gta-logo-wrap">
+        <h1 class="gta-logo-title">
+          <span>GRAND THEFT AUTO</span>
+          <span class="gta-logo-roman">VI</span>
+        </h1>
+      </div>
+
+      <div class="hero-subtitle">
+        TRUST. BETRAYAL. <span>SURVIVAL.</span>
+      </div>
+
+      <!-- Live Launch Countdown -->
+      <div class="countdown-box">
+        <div class="countdown-unit">
+          <div id="cd-days" class="countdown-num">000</div>
+          <div class="countdown-label">Days</div>
+        </div>
+        <div class="countdown-divider">:</div>
+        <div class="countdown-unit">
+          <div id="cd-hours" class="countdown-num">00</div>
+          <div class="countdown-label">Hours</div>
+        </div>
+        <div class="countdown-divider">:</div>
+        <div class="countdown-unit">
+          <div id="cd-mins" class="countdown-num">00</div>
+          <div class="countdown-label">Minutes</div>
+        </div>
+        <div class="countdown-divider">:</div>
+        <div class="countdown-unit">
+          <div id="cd-secs" class="countdown-num">00</div>
+          <div class="countdown-label">Seconds</div>
+        </div>
+      </div>
+
+      <!-- Action CTAs -->
+      <div class="hero-actions">
+        <button id="open-trailer-btn" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          WATCH TRAILER 1
+        </button>
+        <a href="#map" class="btn-secondary">EXPLORE LEONIDA MAP</a>
+        <button class="btn-secondary preorder-open-btn">PRE-ORDER NOW</button>
+      </div>
+
+      <!-- Platform badges -->
+      <div class="platform-badges">
+        <div class="platform-badge">
+          <svg viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 11-19 0 9.5 9.5 0 0119 0z"/></svg>
+          PLAYSTATION 5
+        </div>
+        <div class="platform-badge">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14h2v2h-2zm0-10h2v8h-2z"/></svg>
+          XBOX SERIES X|S
+        </div>
+        <div class="platform-badge">
+          <svg viewBox="0 0 24 24"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+          PC COMPATIBLE
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       TRAILER SHOWCASE & MODAL
+       ========================================================================== -->
+  <section id="trailer" class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">FIRST LOOK REVEAL</span>
+        <h2 class="section-title">WITNESS <span>LEONIDA</span></h2>
+        <p class="section-subtitle">Vice City, Florida sun, neon highways, and high-octane armed robberies. Click below to experience the official reveal in 4K resolution.</p>
+      </div>
+
+      <div id="hero-trailer-card" class="trailer-preview-card" title="Click to watch Trailer 1">
+        <img class="trailer-thumb" src="https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1600&auto=format&fit=crop&q=80" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'1600\' height=\'900\'><rect width=\'100%\' height=\'100%\' fill=\'%23120d20\'/><text x=\'50%\' y=\'50%\' fill=\'%23ff2a85\' font-family=\'Impact\' font-size=\'60\' text-anchor=\'middle\'>GRAND THEFT AUTO VI // TRAILER 1</text></svg>';" alt="GTA 6 Trailer Poster">
+        <div class="trailer-play-overlay">
+          <div class="play-circle">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="trailer-label">GRAND THEFT AUTO VI // TRAILER 1</div>
+          <span style="font-family: var(--font-tech); font-size: 0.85rem; color: var(--accent-cyan); letter-spacing: 2px;">WATCH OFFICIAL 4K CINEMATIC</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- YouTube Trailer Modal -->
+  <div id="trailer-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="close-trailer-modal" class="modal-close-btn" title="Close">✕</button>
+      <div class="video-frame-container">
+        <iframe id="trailer-iframe" src="" title="GTA VI Official Trailer 1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       PROTAGONISTS SECTION (LUCIA & JASON)
+       ========================================================================== */
+  -->
+  <section id="characters" class="section-padding" style="background: rgba(12, 9, 22, 0.5);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">DUAL PROTAGONISTS</span>
+        <h2 class="section-title">LUCIA <span>&</span> JASON</h2>
+        <p class="section-subtitle">A modern-day Bonnie and Clyde pushing their luck across the humid, dangerous streets of the state of Leonida.</p>
+      </div>
+
+      <!-- Character Switch Tabs -->
+      <div class="character-tabs">
+        <button class="char-tab-btn active" data-char="lucia">LUCIA CAMINOS</button>
+        <button class="char-tab-btn" data-char="jason">JASON DUVAL</button>
+      </div>
+
+      <!-- Lucia Card -->
+      <div id="card-lucia" class="character-card active">
+        <div class="char-visual-wrap">
+          <img class="char-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&auto=format&fit=crop&q=80" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'800\'><rect width=\'100%\' height=\'100%\' fill=\'%231c1228\'/><text x=\'50%\' y=\'50%\' fill=\'%23ff2a85\' font-family=\'Impact\' font-size=\'40\' text-anchor=\'middle\'>LUCIA CAMINOS</text></svg>';" alt="Lucia Caminos">
+          <div class="char-status-badge">LEONIDA CORRECTIONAL ALUMNI</div>
+        </div>
+        <div class="char-info-wrap">
+          <h3 class="char-fullname">LUCIA CAMINOS</h3>
+          <div class="char-role-badge">SPECIALIZATION: INFILTRATION & HIGH-STAKES HEISTS</div>
+          <div class="char-quote">"The only way we’re gonna get through this is by sticking together. Being a team."</div>
+          <p class="char-bio">
+            Fresh out of the Leonida State Penitentiary with ankle-monitor parole restrictions, Lucia is ruthless, calculated, and tired of living on scraps. Armed with sharp street instincts and master safe-cracking skills, she plans the scores while keeping her partner focused on the big prize.
+          </p>
+          <div class="char-stats">
+            <div class="stat-item">
+              <div class="stat-header"><span>Infiltration</span><span>95%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="95%"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header"><span>Tactical Shooting</span><span>88%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="88%"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header"><span>Evasion & Stealth</span><span>92%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="92%"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header"><span>High-Speed Driving</span><span>80%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="80%"></div></div>
+            </div>
+          </div>
+          <div class="char-loadout">
+            <div class="loadout-title">SIGNATURE ARSENAL:</div>
+            <div class="loadout-items">
+              <span class="loadout-tag">Custom Micro-SMG</span>
+              <span class="loadout-tag">Electronic Lockpick</span>
+              <span class="loadout-tag">Heavy Suppressor</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jason Card -->
+      <div id="card-jason" class="character-card">
+        <div class="char-visual-wrap">
+          <img class="char-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&auto=format&fit=crop&q=80" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'800\'><rect width=\'100%\' height=\'100%\' fill=\'%23121b28\'/><text x=\'50%\' y=\'50%\' fill=\'%2300f0ff\' font-family=\'Impact\' font-size=\'40\' text-anchor=\'middle\'>JASON DUVAL</text></svg>';" alt="Jason Duval">
+          <div class="char-status-badge">EX-MILITARY WHEELMAN</div>
+        </div>
+        <div class="char-info-wrap">
+          <h3 class="char-fullname">JASON DUVAL</h3>
+          <div class="char-role-badge">SPECIALIZATION: TACTICAL COMBAT & GETAWAY DRIVING</div>
+          <div class="char-quote">"Trust me, Lucia. One wrong turn and half the county SWAT will be at our door."</div>
+          <p class="char-bio">
+            A seasoned ex-military veteran with nerves of steel behind the wheel. Jason knows military tactics, firearms handling, and vehicle dynamics under extreme pursuit pressure. When a heist goes sideways, Jason is the one who shoots through the perimeter and clears the escape route.
+          </p>
+          <div class="char-stats">
+            <div class="stat-item">
+              <div class="stat-header"><span>High-Speed Driving</span><span>98%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="98%"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header"><span>Heavy Firepower</span><span>94%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="94%"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header"><span>Vehicle Mechanics</span><span>90%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="90%"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header"><span>Close Quarters Combat</span><span>86%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" data-pct="86%"></div></div>
+            </div>
+          </div>
+          <div class="char-loadout">
+            <div class="loadout-title">SIGNATURE ARSENAL:</div>
+            <div class="loadout-items">
+              <span class="loadout-tag">Tactical Carbine</span>
+              <span class="loadout-tag">Sawed-off 12G</span>
+              <span class="loadout-tag">C4 Detonators</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       INTERACTIVE MAP OF LEONIDA
+       ========================================================================== -->
+  <section id="map" class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">SATELLITE SURVEILLANCE</span>
+        <h2 class="section-title">THE STATE OF <span>LEONIDA</span></h2>
+        <p class="section-subtitle">From the neon towers of downtown Vice City to the alligator-infested mangrove waterways of Kelly County. Click any radar waypoint to inspect.</p>
+      </div>
+
+      <div class="map-interface">
+        <!-- Interactive Vector Map Viewport -->
+        <div class="map-viewport">
+          <div class="map-grid-bg"></div>
+          
+          <div class="map-svg-container">
+            <svg class="map-svg" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="oceanGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#0b172a" />
+                  <stop offset="100%" stop-color="#050b14" />
+                </radialGradient>
+                <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1c1630" />
+                  <stop offset="50%" stop-color="#120e24" />
+                  <stop offset="100%" stop-color="#0f0c1c" />
+                </linearGradient>
+              </defs>
+
+              <!-- Water body base -->
+              <rect width="800" height="600" fill="url(#oceanGrad)" />
+
+              <!-- Coastlines & Landmass contours -->
+              <path d="M 120 40 Q 300 30, 480 80 T 680 160 Q 750 250, 720 380 T 580 520 Q 400 580, 260 520 T 100 380 Q 70 200, 120 40 Z" fill="url(#landGrad)" stroke="#ff2a85" stroke-width="1.5" stroke-opacity="0.5" />
+              
+              <!-- Rivers & Swamplands channels -->
+              <path d="M 180 180 Q 280 250, 360 320 T 480 440" fill="none" stroke="#00f0ff" stroke-width="2" stroke-opacity="0.4" stroke-dasharray="6,4" />
+              <path d="M 320 140 Q 420 200, 520 240 T 680 320" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-opacity="0.3" />
+
+              <!-- The Keys Archipelago -->
+              <ellipse cx="640" cy="520" rx="35" ry="16" fill="#1c1630" stroke="#ff2a85" stroke-width="1.2" />
+              <ellipse cx="710" cy="550" rx="28" ry="12" fill="#1c1630" stroke="#ff2a85" stroke-width="1.2" />
+              <ellipse cx="760" cy="570" rx="20" ry="9" fill="#1c1630" stroke="#ff2a85" stroke-width="1.2" />
+
+              <!-- POI Marker 1: Downtown Vice City -->
+              <g class="map-pin active" data-location="vice-city" transform="translate(560, 240)">
+                <circle r="16" fill="rgba(255, 42, 133, 0.25)" />
+                <circle r="8" fill="#ff2a85" />
+                <circle r="4" fill="#ffffff" />
+                <text x="18" y="5" font-family="'Orbitron', sans-serif" font-size="12" fill="#ffffff" font-weight="bold">DOWNTOWN VICE</text>
+              </g>
+
+              <!-- POI Marker 2: Ocean Beach -->
+              <g class="map-pin" data-location="ocean-beach" transform="translate(670, 270)">
+                <circle r="14" fill="rgba(0, 240, 255, 0.25)" />
+                <circle r="7" fill="#00f0ff" />
+                <circle r="3" fill="#ffffff" />
+                <text x="16" y="5" font-family="'Orbitron', sans-serif" font-size="11" fill="#00f0ff">OCEAN DRIVE</text>
+              </g>
+
+              <!-- POI Marker 3: Grassrivers Swamps -->
+              <g class="map-pin" data-location="grassrivers" transform="translate(260, 310)">
+                <circle r="14" fill="rgba(255, 119, 0, 0.25)" />
+                <circle r="7" fill="#ff7700" />
+                <circle r="3" fill="#ffffff" />
+                <text x="16" y="5" font-family="'Orbitron', sans-serif" font-size="11" fill="#ff7700">GRASSRIVERS</text>
+              </g>
+
+              <!-- POI Marker 4: Port Gellhorn -->
+              <g class="map-pin" data-location="port-gellhorn" transform="translate(430, 430)">
+                <circle r="14" fill="rgba(155, 39, 175, 0.25)" />
+                <circle r="7" fill="#9b27af" />
+                <circle r="3" fill="#ffffff" />
+                <text x="16" y="5" font-family="'Orbitron', sans-serif" font-size="11" fill="#9b27af">PORT GELLHORN</text>
+              </g>
+
+              <!-- POI Marker 5: Leonida Keys -->
+              <g class="map-pin" data-location="leonida-keys" transform="translate(680, 530)">
+                <circle r="14" fill="rgba(0, 240, 255, 0.25)" />
+                <circle r="7" fill="#00f0ff" />
+                <circle r="3" fill="#ffffff" />
+                <text x="16" y="5" font-family="'Orbitron', sans-serif" font-size="11" fill="#00f0ff">LEONIDA KEYS</text>
+              </g>
+
+              <!-- POI Marker 6: Kelly County -->
+              <g class="map-pin" data-location="kelly-county" transform="translate(280, 130)">
+                <circle r="14" fill="rgba(255, 208, 0, 0.25)" />
+                <circle r="7" fill="#ffd000" />
+                <circle r="3" fill="#ffffff" />
+                <text x="16" y="5" font-family="'Orbitron', sans-serif" font-size="11" fill="#ffd000">KELLY COUNTY</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="map-hud-overlay">
+            <span id="map-coords-display">LAT: 25.7617 N | LON: 80.1918 W</span>
+            <span>SYSTEM: GPS ACTIVE</span>
+            <span>TARGET: STATE OF LEONIDA</span>
+          </div>
+        </div>
+
+        <!-- Location Details Sidebar -->
+        <div class="map-details-sidebar">
+          <div>
+            <div id="loc-tag" class="location-tag">METROPOLITAN CORE</div>
+            <h3 id="loc-name" class="location-title">Downtown Vice City</h3>
+            <div class="location-image-preview">
+              <img id="loc-img" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=800&auto=format&fit=crop&q=80" alt="Location preview">
+            </div>
+            <p id="loc-desc" class="location-desc">
+              The neon-drenched epicenter of high finance, designer penthouses, and cutthroat syndicate operations. Skyscrapers reach into the humid tropical night, reflecting the buzzing pulse of modern Vice City.
+            </p>
+          </div>
+
+          <div class="location-metrics">
+            <div class="metric-row">
+              <span class="metric-label">THREAT LEVEL:</span>
+              <span id="loc-hazard" class="metric-val danger">High (Cartels & Gangs)</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">POLICE RESPONSE:</span>
+              <span id="loc-police" class="metric-val">Fast (1 - 2 mins)</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">POPULAR RADIO:</span>
+              <span id="loc-station" class="metric-val">Flash FM (102.9)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       VICE CITY RADIO STATION PLAYER
+       ========================================================================== -->
+  <section id="radio" class="section-padding" style="background: rgba(10, 8, 18, 0.65);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">INTERACTIVE AUDIO SYNTHESIZER</span>
+        <h2 class="section-title">VICE CITY <span>RADIO TUNER</span></h2>
+        <p class="section-subtitle">Turn the ignition dial and experience procedural 80s synth-pop, funky boogie, dark retrowave, and heavy overdrive rock right in your browser.</p>
+      </div>
+
+      <div class="radio-tuner-card">
+        <div class="radio-top-bar">
+          <div class="radio-brand-info">
+            <div class="station-badge-icon">📻</div>
+            <div>
+              <h3 id="current-station-title" class="current-station-title">Flash FM</h3>
+              <div id="current-station-genre" class="current-station-genre">80S SYNTH-POP & RETRO DANCE</div>
+            </div>
+          </div>
+
+          <!-- Spectrum Visualizer -->
+          <div class="visualizer-container">
+            <div class="viz-bar"></div>
+            <div class="viz-bar"></div>
+            <div class="viz-bar"></div>
+            <div class="viz-bar"></div>
+            <div class="viz-bar"></div>
+            <div class="viz-bar"></div>
+            <div class="viz-bar"></div>
+          </div>
+        </div>
+
+        <!-- Station Selector Dials -->
+        <div class="station-selector-grid">
+          <div class="station-btn active" data-station="flash">
+            <div class="station-btn-name">FLASH FM</div>
+            <div class="station-btn-freq">102.9 FM • SYNTH-POP</div>
+          </div>
+          <div class="station-btn" data-station="fever">
+            <div class="station-btn-name">FEVER 105</div>
+            <div class="station-btn-freq">105.4 FM • FUNK & SOUL</div>
+          </div>
+          <div class="station-btn" data-station="nightride">
+            <div class="station-btn-name">NIGHTRIDE WAVE</div>
+            <div class="station-btn-freq">94.1 FM • DARK RETRO</div>
+          </div>
+          <div class="station-btn" data-station="vrock">
+            <div class="station-btn-name">V-ROCK</div>
+            <div class="station-btn-freq">98.3 FM • HEAVY METAL</div>
+          </div>
+        </div>
+
+        <!-- Playback control bar -->
+        <div class="radio-playback-bar">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <button id="play-radio-btn" class="play-pause-btn" title="Play/Pause Radio">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div id="track-now-playing" class="track-now-playing">
+              ON AIR: <span>Hall & Oates - Out of Touch (Vice 2026 Mix)</span>
+            </div>
+          </div>
+
+          <div class="radio-vol-wrap">
+            <span style="font-size: 0.8rem; font-family: var(--font-tech); color: var(--text-muted);">VOL</span>
+            <input type="range" id="radio-vol-slider" class="vol-slider" min="0" max="1" step="0.05" value="0.6">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       "VICEGRAM" SOCIAL FEED & WEAZEL NEWS
+       ========================================================================== -->
+  <section id="vicegram" class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">SOCIAL CLUB & BROADCAST</span>
+        <h2 class="section-title">VICEGRAM <span>&</span> WEAZEL NEWS</h2>
+        <p class="section-subtitle">Leonida's chaotic social media landscape and 24/7 breaking broadcast news. Type your message to join the live stream!</p>
+      </div>
+
+      <div class="vicegram-feed-container">
+        <!-- Phone Mockup with Live Stream -->
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div id="phone-screen" class="phone-screen">
+            <img class="phone-video-media" src="https://images.unsplash.com/photo-1518457607834-6e8d80c183c5?w=800&auto=format&fit=crop&q=80" alt="Live stream feed">
+            <div class="phone-ui-overlay">
+              <div class="phone-top-status">
+                <span class="live-badge">● LIVE</span>
+                <span id="live-viewers-count" class="viewer-count">148.5k watching</span>
+              </div>
+
+              <!-- Floating Comments Stream -->
+              <div>
+                <div id="live-comments-stream" class="live-comments-stream">
+                  <div class="comment-bubble">
+                    <span class="comment-user">@vice_drifter99:</span>
+                    <span class="comment-text">Bro that airboat chase in the swamp was insane 🔥</span>
+                  </div>
+                  <div class="comment-bubble">
+                    <span class="comment-user">@mud_girl_kelly:</span>
+                    <span class="comment-text">Kelly County mud tracks open tonight yall!! 🚜</span>
+                  </div>
+                  <div class="comment-bubble">
+                    <span class="comment-user">@leonida_daily:</span>
+                    <span class="comment-text">Watch out for gators crossing Ocean Drive again smh</span>
+                  </div>
+                </div>
+
+                <!-- Interactions & custom message input -->
+                <div class="phone-interactions-bar">
+                  <input type="text" id="social-comment-input" class="phone-comment-input" placeholder="Type a comment and press Enter..." maxlength="80">
+                  <button id="social-like-btn" class="phone-like-btn" title="Send Heart">❤️</button>
+                  <span id="social-likes-num" style="font-family: var(--font-tech); font-size: 0.8rem; color: #ff2a85;">42.8k</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weazel News Ticker Desk -->
+        <div class="weazel-news-card">
+          <div class="weazel-brand">
+            <div style="background: #ff2222; color: #fff; font-weight: 900; padding: 4px 10px; border-radius: 4px; font-family: var(--font-display); font-size: 1.4rem;">WN</div>
+            <div class="weazel-logo-text">WEAZEL NEWS LEONIDA</div>
+          </div>
+
+          <div class="news-item">
+            <div class="news-timestamp">2 MINUTES AGO // VICE BEACH BREAKING</div>
+            <h4 class="news-headline">LEONIDA MAN ARRESTED FOR WALKING PET ALLIGATOR INTO CONVENIENCE STORE</h4>
+            <p class="news-snippet">Police were called to an Ocean Drive 24/7 store after a local resident attempted to pay for energy drinks using an active baby alligator.</p>
+          </div>
+
+          <div class="news-item">
+            <div class="news-timestamp">18 MINUTES AGO // POLICE DISPATCH</div>
+            <h4 class="news-headline">HIGH-SPEED PURSUIT ACROSS BISCAYNE BAY HIGHWAY ENDS IN HARBOR WATER</h4>
+            <p class="news-snippet">A suspect driving a suspected stolen Grotti Cheetah breached toll barriers before taking an aquatic detour into Biscayne Bay marina.</p>
+          </div>
+
+          <div class="news-item">
+            <div class="news-timestamp">1 HOUR AGO // CRIME & HEISTS</div>
+            <h4 class="news-headline">BANCO DE LEONIDA REPORTS ARMED SECURITY BREACH IN FINANCIAL DISTRICT</h4>
+            <p class="news-snippet">Two masked individuals bypassed biometric security and escaped via speedboats moored in the adjacent canal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       VEHICLES & GEAR SHOWCASE
+       ========================================================================== -->
+  <section id="dealership" class="section-padding" style="background: rgba(15, 11, 25, 0.7);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">MOTORSPORTS & GETAWAYS</span>
+        <h2 class="section-title">LEONIDA <span>DEALERSHIP</span></h2>
+        <p class="section-subtitle">Exotic supercars, supercharged American muscle, and swamp-skimming airboats engineered for high-stakes escapes.</p>
+      </div>
+
+      <!-- Vehicle selector tabs -->
+      <div class="vehicle-selector-tabs">
+        <button class="veh-tab-btn active" data-veh="cheetah">GROTTI CHEETAH CLASSIC</button>
+        <button class="veh-tab-btn" data-veh="gauntlet">BRAVADO GAUNTLET HELLFIRE</button>
+        <button class="veh-tab-btn" data-veh="torero">PEGASSI TORERO XO</button>
+        <button class="veh-tab-btn" data-veh="airboat">EVERGLADES AIRBOAT</button>
+      </div>
+
+      <!-- Display Card -->
+      <div class="vehicle-display-card">
+        <div class="veh-img-holder">
+          <div id="veh-class" class="veh-class-badge">SPORTS CLASSIC</div>
+          <img id="veh-img" class="veh-img" src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=800&auto=format&fit=crop&q=80" alt="Vehicle preview">
+        </div>
+
+        <div>
+          <h3 id="veh-name" class="veh-name">Grotti Cheetah Classic</h3>
+          <div id="veh-maker" class="veh-maker">GROTTI AUTOMOBILI</div>
+          <p id="veh-desc" class="veh-desc">
+            The iconic mid-engine Italian stallion of 1980s Vice City. Screaming V12 engine, pop-up headlights, and aerodynamic side strakes made for high-speed cruising along Ocean Drive.
+          </p>
+
+          <div class="veh-specs-grid">
+            <div class="spec-bar-row">
+              <div class="spec-meta"><span>TOP SPEED</span><span>215 MPH</span></div>
+              <div class="spec-fill-track"><div id="veh-speed-bar" class="spec-fill-val" style="width: 94%;"></div></div>
+            </div>
+            <div class="spec-bar-row">
+              <div class="spec-meta"><span>0-60 ACCELERATION</span><span>3.1 SEC</span></div>
+              <div class="spec-fill-track"><div id="veh-accel-bar" class="spec-fill-val" style="width: 90%;"></div></div>
+            </div>
+            <div class="spec-bar-row">
+              <div class="spec-meta"><span>HANDLING & TRACTION</span><span>EXCELLENT</span></div>
+              <div class="spec-fill-track"><div id="veh-hand-bar" class="spec-fill-val" style="width: 88%;"></div></div>
+            </div>
+            <div class="spec-bar-row">
+              <div class="spec-meta"><span>ARMOR PLATING</span><span>MEDIUM</span></div>
+              <div class="spec-fill-track"><div id="veh-armor-bar" class="spec-fill-val" style="width: 45%;"></div></div>
+            </div>
+          </div>
+
+          <div class="veh-price-row">
+            <div>
+              <div style="font-size: 0.75rem; font-family: var(--font-tech); color: var(--text-muted);">MSRP CASH PRICE</div>
+              <div id="veh-price" class="veh-price">$865,000</div>
+            </div>
+            <button class="btn-primary preorder-open-btn" style="padding: 10px 24px;">RESERVE IN PRE-ORDER</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       PRE-ORDER & EDITIONS
+       ========================================================================== -->
+  <section id="editions" class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">RESERVE YOUR COPY</span>
+        <h2 class="section-title">CHOOSE YOUR <span>EDITION</span></h2>
+        <p class="section-subtitle">Pre-order now to secure day-one access, exclusive Vice City apparel, bonus in-game cash, and commemorative digital collector assets.</p>
+      </div>
+
+      <div class="editions-grid">
+        <!-- Standard Edition -->
+        <div class="edition-card">
+          <div>
+            <h3 class="edition-title">STANDARD</h3>
+            <div class="edition-price">$69.99</div>
+            <ul class="edition-perks-list">
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Full Grand Theft Auto VI Story Mode
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Next-Gen GTA Online Access
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Day-One Pre-Load Access
+              </li>
+            </ul>
+          </div>
+          <button class="btn-secondary preorder-open-btn" style="width: 100%; justify-content: center;">SELECT STANDARD</button>
+        </div>
+
+        <!-- Deluxe Vice Edition (Featured) -->
+        <div class="edition-card featured">
+          <div class="featured-ribbon">MOST POPULAR</div>
+          <div>
+            <h3 class="edition-title" style="color: var(--primary-pink);">DELUXE VICE</h3>
+            <div class="edition-price">$89.99</div>
+            <ul class="edition-perks-list">
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Full GTA VI Game & Next-Gen Online
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                $1,500,000 Bonus GTA Online Cash
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Lucia & Jason Vice City Classic Outfits
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Exclusive Grotti Cheetah Custom Livery
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                3 Days Early Access Campaign Play
+              </li>
+            </ul>
+          </div>
+          <button class="btn-primary preorder-open-btn" style="width: 100%; justify-content: center;">PRE-ORDER DELUXE</button>
+        </div>
+
+        <!-- Collector's Leonida Box -->
+        <div class="edition-card">
+          <div>
+            <h3 class="edition-title">COLLECTOR'S BOX</h3>
+            <div class="edition-price">$149.99</div>
+            <ul class="edition-perks-list">
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Everything in Deluxe Vice Edition
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Premium SteelBook Case & Embossed Cover
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Fabric Map of Leonida with Hidden Blacklight Secrets
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Commemorative Rockstar Gold Star Medallion
+              </li>
+              <li class="perk-item">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                $3,500,000 Bonus GTA Online Cash
+              </li>
+            </ul>
+          </div>
+          <button class="btn-secondary preorder-open-btn" style="width: 100%; justify-content: center;">SELECT COLLECTOR'S</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pre-Order Modal Checkout -->
+  <div id="preorder-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px; padding: 40px;">
+      <button id="close-preorder-modal" class="modal-close-btn" title="Close">✕</button>
+      
+      <div style="text-align: center; margin-bottom: 25px;">
+        <span class="section-badge">DIGITAL ALLOCATION</span>
+        <h3 style="font-size: 2.2rem; color: #fff; margin-top: 8px;">SECURE YOUR <span>PRE-ORDER</span></h3>
+      </div>
+
+      <form id="preorder-form">
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; font-family: var(--font-tech); font-size: 0.8rem; color: var(--accent-cyan); margin-bottom: 8px;">SELECT PLATFORM:</label>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-secondary preorder-platform-pill active" data-platform="ps5" style="flex: 1; justify-content: center; font-size: 0.95rem; padding: 8px;">PS5</button>
+            <button type="button" class="btn-secondary preorder-platform-pill" data-platform="xbox" style="flex: 1; justify-content: center; font-size: 0.95rem; padding: 8px;">XBOX</button>
+            <button type="button" class="btn-secondary preorder-platform-pill" data-platform="pc" style="flex: 1; justify-content: center; font-size: 0.95rem; padding: 8px;">PC</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; font-family: var(--font-tech); font-size: 0.8rem; color: var(--accent-cyan); margin-bottom: 8px;">CHOOSE EDITION:</label>
+          <select id="preorder-edition-select" style="width: 100%; background: #120e24; border: 1px solid var(--border-glow); padding: 12px; color: #fff; border-radius: var(--radius-sm); font-family: var(--font-tech);">
+            <option value="deluxe" selected>Deluxe Vice Edition ($89.99)</option>
+            <option value="standard">Standard Edition ($69.99)</option>
+            <option value="collector">Collector's Leonida Box ($149.99)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+          <label style="display: block; font-family: var(--font-tech); font-size: 0.8rem; color: var(--accent-cyan); margin-bottom: 8px;">SOCIAL CLUB GAMERTAG / NICKNAME:</label>
+          <input type="text" id="preorder-gamertag" placeholder="e.g. ViceCityKing99" required style="width: 100%; background: #120e24; border: 1px solid var(--border-glow); padding: 12px; color: #fff; border-radius: var(--radius-sm); font-family: var(--font-tech);">
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">CONFIRM PRE-ORDER RESERVATION</button>
+      </form>
+
+      <div id="receipt-container"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       FOOTER
+       ========================================================================== -->
+  <footer style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 50px 0 30px; background: #05040a; text-align: center;">
+    <div class="container">
+      <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 20px;">
+        <div class="rstar-logo" style="width: 36px; height: 36px; font-size: 20px;">R<span class="rstar-star" style="font-size: 10px;">★</span></div>
+        <span style="font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 2px;">ROCKSTAR GAMES</span>
+      </div>
+
+      <p style="font-size: 0.8rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 20px;">
+        Grand Theft Auto VI and related marks are trademarks of Take-Two Interactive Software, Inc. and Rockstar Games. 
+        All other marks and trademarks are the property of their respective owners. Rating Pending / Mature 17+ expected.
+      </p>
+
+      <div style="display: flex; justify-content: center; gap: 20px; font-family: var(--font-sub); font-size: 0.85rem; color: var(--accent-cyan);">
+        <a href="#hero" style="color: inherit; text-decoration: none;">BACK TO TOP ↑</a>
+        <span>•</span>
+        <a href="#radio" style="color: inherit; text-decoration: none;">RADIO STATIONS</a>
+        <span>•</span>
+        <a href="#map" style="color: inherit; text-decoration: none;">LEONIDA MAP</a>
+        <span>•</span>
+        <span style="color: var(--primary-pink); cursor: pointer;" onclick="if(window.cheatEngine) window.cheatEngine.toggle();">CHEAT TERMINAL (~)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core JavaScript Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/wanted.js"></script>
+  <script src="js/cheats.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

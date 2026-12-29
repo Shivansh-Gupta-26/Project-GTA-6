@@ -1,0 +1,18 @@
+{
+  "name": "gta-6-experience",
+  "version": "1.0.0",
+  "description": "Grand Theft Auto VI - The Official Vice City Interactive Web Experience",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "gta6",
+    "grand-theft-auto",
+    "rockstar-games",
+    "vice-city",
+    "leonida"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}
