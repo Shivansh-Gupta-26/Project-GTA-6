@@ -81,6 +81,15 @@ class GTA6App {
   }
 
   /* ---------------- 1. CANVAS ATMOSPHERE ANIMATION ---------------- */
+  static escapeHtml(value = '') {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   static getFallbackImage(text, bg1 = '#201538', bg2 = '#0d091a') {
     return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="${bg1}"/><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="%23ff2a85" stop-opacity="0.3"/><stop offset="100%" stop-color="${bg2}" stop-opacity="0.9"/></radialGradient><rect width="800" height="500" fill="url(%23g)"/><text x="50%" y="45%" fill="%2300f0ff" font-family="Impact, sans-serif" font-size="36" letter-spacing="4" text-anchor="middle">LEONIDA // ${encodeURIComponent(text)}</text><text x="50%" y="55%" fill="%23ffffff" font-family="sans-serif" font-size="16" letter-spacing="2" text-anchor="middle" opacity="0.7">GRAND THEFT AUTO VI</text></svg>`;
   }
@@ -247,6 +256,12 @@ class GTA6App {
         if (e.target === modal) closeModal();
       });
     }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+        closeModal();
+      }
+    });
   }
 
   /* ---------------- 5. CHARACTERS SECTION ---------------- */
@@ -344,6 +359,11 @@ class GTA6App {
 
         if (imgEl) {
           imgEl.style.opacity = '0.3';
+          imgEl.onerror = () => {
+            imgEl.onerror = null;
+            imgEl.src = GTA6App.getFallbackImage(data.name);
+            imgEl.style.opacity = '1';
+          };
           imgEl.src = data.img;
           imgEl.onload = () => {
             imgEl.style.opacity = '1';
@@ -448,6 +468,12 @@ class GTA6App {
       });
     }
 
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+        closeModal();
+      }
+    });
+
     // Platform pill selectors
     platformBtns.forEach(pill => {
       pill.addEventListener('click', () => {
@@ -477,9 +503,9 @@ class GTA6App {
                 <p style="font-size: 0.85rem; color: #00f0ff;">ROCKSTAR GAMES SOCIAL CLUB RESERVATION</p>
               </div>
               <div style="margin: 15px 0; font-size: 0.95rem; line-height: 1.8;">
-                <div><strong>OPERATIVE:</strong> ${gamerTag}</div>
-                <div><strong>EDITION:</strong> ${editionName}</div>
-                <div><strong>PLATFORM:</strong> ${this.selectedPlatform.toUpperCase()}</div>
+                <div><strong>OPERATIVE:</strong> ${GTA6App.escapeHtml(gamerTag)}</div>
+                <div><strong>EDITION:</strong> ${GTA6App.escapeHtml(editionName)}</div>
+                <div><strong>PLATFORM:</strong> ${GTA6App.escapeHtml(this.selectedPlatform.toUpperCase())}</div>
                 <div><strong>STATUS:</strong> ALLOCATED & DIGITALLY SECURED</div>
                 <div><strong>EXPECTED LAUNCH:</strong> AUTUMN 2026</div>
               </div>
